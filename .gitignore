@@ -38,3 +38,8 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+
+# Submission deliverables (placed in the project root at submit time, not committed)
+Telecom_IVR_Voice_prompts.zip
+Telecom_IVR.zip
+
