@@ -98,13 +98,20 @@ All phone numbers in the database and API responses use **normalized E.164 form*
 
 ### Rules
 
+This project is **Egypt-only**. Phone numbers are accepted in exactly two lengths:
+
+- **11 digits** (Egyptian national, the format DTMF collection produces). Examples: `01001000002`, `01012345678`.
+- **12 digits** (E.164 with the `+20` Egypt country code). Examples: `201001000002`, `+201001000002`.
+
+Normalization:
+
 - Trim outer whitespace only. Do not silently remove internal letters, spaces, dashes, or punctuation.
-- `+` followed by 8–15 digits: keep it as-is.
-- 8–15 digits beginning with a nonzero digit: treat as international digits and prepend `+`.
-- Egyptian national form beginning with `0`: strip the leading `0`, prepend `+20`, then validate the result.
+- `+` followed by 12 digits: keep it as-is.
+- 12 digits beginning with a nonzero digit: treat as international digits and prepend `+`.
+- Egyptian national form beginning with `0` (i.e. 11 digits total): strip the leading `0`, prepend `+20`. Result is 12 digits.
+- `00` prefix: strip it, prepend `+20`. Result is 12 digits.
+- Any other length or shape is rejected with `400 VALIDATION_FAILED`.
 - Country code `20` is a project assumption based on the fictional Egyptian test numbers; it is not stated by the prompt matrix.
-- Reject every other shape with `400 VALIDATION_FAILED`.
-- After normalization, require 8–15 digits following `+`.
 - For the VIP rule, sum the digits of the normalized E.164 number after removing the leading `+`. This keeps the result consistent for all accepted representations of the same number.
 
 The same `PhoneNumberNormalizer` is used by:

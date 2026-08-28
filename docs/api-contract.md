@@ -15,9 +15,11 @@ The caller phone number comes from Cisco call data (ANI), not from this API.
 
 - Production Call Studio source: `CallData.ANI` (or the CVP-provided `_ani` session value, depending on deployment).
 - Debug source: fixed deterministic `testCallerNumber`, because a local debug run may have `ANI = NA`.
-- Recommended value sent by Call Studio: E.164 digits without the leading `+`, for example `201001000002`.
-- Accepted request formats: `201001000002`, `+201001000002`, or `01001000002`.
-- Response format: normalized E.164, for example `+201001000002`.
+- This project is **Egypt-only**. Phone numbers are always 11 or 12 digits:
+  - **11 digits** = Egyptian national (e.g. `01001000002`). This is the format Cisco collects via DTMF, so it's what the balance-transfer request body will carry.
+  - **12 digits** = E.164 international with the `+20` Egypt country code (e.g. `201001000002` or `+201001000002`).
+- Any other length is rejected with `400 VALIDATION_FAILED`. The backend stores the canonical 12-digit E.164 form (`+201001000002`).
+- Recommended value sent by Call Studio: digits only, without the leading `+`, for example `201001000002`.
 
 The `Phone Number Inquiry` branch does not call an endpoint to discover the caller number. It speaks the resolved Call Studio session value. The first API call calculates VIP status from that number's digit sum.
 
@@ -138,6 +140,7 @@ Request:
 
 Rules:
 
+- Both `phoneNumber` fields **must be exactly 11 (Egyptian national) or 12 (E.164 `+20…`) digits** — see §1. The `toPhoneNumber` is what the caller enters via DTMF (11-digit national form like `01001000003`). The `fromPhoneNumber` is the caller's own number and is normally sent in the same 11-digit form by Call Studio.
 - Both subscribers must exist.
 - Source and target must be different.
 - Amount must be positive and no greater than the source balance.
@@ -213,7 +216,7 @@ All non-2xx business/API responses use one flat envelope:
 
 | HTTP status | Meaning |
 |---|---|
-| `400 Bad Request` | Invalid/missing field or unsupported phone format |
+| `400 Bad Request` | Invalid/missing field, non-Egyptian phone number, or phone number not 11/12 digits |
 | `404 Not Found` | Source/target subscriber does not exist |
 | `409 Conflict` | Insufficient balance |
 | `500 Internal Server Error` | Unexpected backend failure |
