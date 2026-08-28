@@ -1,0 +1,108 @@
+### Telecom IVR — manual REST samples
+### Use with VS Code REST Client / IntelliJ HTTP Client. The server must be running on :8080.
+
+@baseUrl = http://localhost:8080
+
+###
+# Health
+GET {{baseUrl}}/api/v1/health
+Accept: application/json
+
+###
+# VIP — debug number 1 (digit sum 5, prime, VIP)
+GET {{baseUrl}}/api/v1/customer/201001000001/vip-status
+Accept: application/json
+
+###
+# VIP — debug number 2 (digit sum 6, NOT VIP)
+GET {{baseUrl}}/api/v1/customer/201001000002/vip-status
+Accept: application/json
+
+###
+# VIP — normalized E.164
+GET {{baseUrl}}/api/v1/customer/+201001000001/vip-status
+Accept: application/json
+
+###
+# VIP — invalid (letters) — should be 400
+GET {{baseUrl}}/api/v1/customer/abc201001000001xyz/vip-status
+Accept: application/json
+
+###
+# Recharge — 100 EGP on +201001000002
+POST {{baseUrl}}/api/v1/recharges
+Content-Type: application/json
+
+{
+  "phoneNumber": "201001000002",
+  "amount": 100.00,
+  "cardNumber": "4111111111111111",
+  "expiry": "1227",
+  "cvv": "123"
+}
+
+###
+# Recharge — invalid amount
+POST {{baseUrl}}/api/v1/recharges
+Content-Type: application/json
+
+{
+  "phoneNumber": "201001000002",
+  "amount": 0,
+  "cardNumber": "4111111111111111",
+  "expiry": "1227",
+  "cvv": "123"
+}
+
+###
+# Balance transfer — 25 from +201001000002 to +201001000003
+POST {{baseUrl}}/api/v1/balance-transfers
+Content-Type: application/json
+
+{
+  "fromPhoneNumber": "201001000002",
+  "toPhoneNumber": "201001000003",
+  "amount": 25.00
+}
+
+###
+# Balance transfer — same number — should be 400
+POST {{baseUrl}}/api/v1/balance-transfers
+Content-Type: application/json
+
+{
+  "fromPhoneNumber": "201001000002",
+  "toPhoneNumber": "201001000002",
+  "amount": 1.00
+}
+
+###
+# Balance transfer — insufficient funds — should be 409
+POST {{baseUrl}}/api/v1/balance-transfers
+Content-Type: application/json
+
+{
+  "fromPhoneNumber": "201001000004",
+  "toPhoneNumber": "201001000001",
+  "amount": 9999.00
+}
+
+###
+# SMS request — internet packages
+POST {{baseUrl}}/api/v1/sms-requests
+Content-Type: application/json
+
+{
+  "phoneNumber": "201001000002",
+  "topic": "INTERNET_PACKAGES"
+}
+
+###
+# SMS request — invalid topic — should be 400
+POST {{baseUrl}}/api/v1/sms-requests
+Content-Type: application/json
+
+{
+  "phoneNumber": "201001000002",
+  "topic": "UNKNOWN_THING"
+}

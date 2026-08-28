@@ -1,0 +1,35 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+    include-stacktrace: never
+
+spring:
+  application:
+    name: telecom-ivr
+
+  datasource:
+    # SQLite: file-based, no external server. Default lives at ./data/telecom_ivr.db.
+    # The ":memory:" form would work too, but the file lets the dev inspect the DB.
+    url: ${SPRING_DATASOURCE_URL:jdbc:sqlite:./data/telecom_ivr.db}
+    driver-class-name: org.sqlite.JDBC
+    # Hikari: enable FK enforcement on every new connection (SQLite has it OFF by default).
+    hikari:
+      connection-init-sql: PRAGMA foreign_keys = ON
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+      continue-on-error: false
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+logging:
+  level:
+    root: INFO
+    com.ist.telecom.ivr: INFO
